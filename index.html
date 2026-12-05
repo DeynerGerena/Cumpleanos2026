@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Una misión para ti</title>
+  <meta name="description" content="Una sorpresa de cumpleaños en forma de manga y búsqueda del tesoro.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1b1613">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Una misión para ti">
+  <meta property="og:description" content="Hay una sorpresa esperándote.">
+  <meta property="og:image" content="assets/images/og-image.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/images/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/images/icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kaushan+Script&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/map.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <link rel="preload" as="image" href="assets/images/manga/portada.webp" type="image/webp">
+</head>
+<body class="is-locked">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- ===== Pantalla de entrada ===== -->
+  <section id="login" class="login" aria-labelledby="login-title">
+    <div class="petals" aria-hidden="true"></div>
+    <figure class="login__cover">
+      <img src="assets/images/manga/portada.webp" width="1000" height="1500" fetchpriority="high"
+           alt="Portada del manga «Kimi to no Eien»: una pareja abrazada entre pétalos de sakura y un pueblo de montaña al fondo.">
+    </figure>
+    <form id="login-form" class="login__form" novalidate>
+      <p class="login__kanji" id="login-kanji" lang="ja"></p>
+      <h1 id="login-title" class="display"></h1>
+      <p id="login-text" class="login__text"></p>
+      <div class="bubble">
+        <label for="access-code">Contraseña</label>
+        <input id="access-code" name="access-code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escríbela aquí" required>
+        <p id="login-error" class="form-error" role="alert"></p>
+      </div>
+      <button class="btn btn--heart" type="submit">Entrar a la historia</button>
+    </form>
+  </section>
+
+  <!-- ===== App ===== -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <p class="topbar__brand"><span lang="ja" id="brand-kanji"></span> <span id="brand-title"></span></p>
+      <button id="logout" class="link-btn" type="button">Salir</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <!-- Pista actual -->
+      <section id="pista" class="section hero" aria-labelledby="hero-title" data-nav>
+        <div class="hero__head">
+          <h2 id="hero-title" class="display"></h2>
+          <p class="hero__intro" id="hero-intro"></p>
+          <p class="hero__kanji" lang="ja" aria-hidden="true" id="hero-kanji"></p>
+        </div>
+        <div class="progress" aria-live="polite">
+          <p class="progress__label" id="progress-label"></p>
+          <ol class="progress__strip" id="progress-strip" aria-hidden="true"></ol>
+        </div>
+        <div id="clue-card" class="clue"></div>
+      </section>
+
+      <!-- Mapa -->
+      <section id="mapa" class="section" aria-labelledby="map-title" data-nav>
+        <header class="section__head">
+          <h2 id="map-title" class="section__title">Mapa de la aventura</h2>
+          <p class="section__note" id="map-note"></p>
+        </header>
+        <div class="map-frame">
+          <div id="map" role="application" aria-label="Mapa con los lugares descubiertos"></div>
+          <div id="map-empty" class="map-empty" hidden></div>
+        </div>
+        <div class="map-actions">
+          <button id="map-locate" class="btn btn--ghost" type="button">Ver dónde estoy</button>
+          <a id="map-directions" class="btn btn--ghost" href="#" target="_blank" rel="noopener" hidden>Cómo llegar</a>
+        </div>
+        <p id="map-status" class="section__note" role="status"></p>
+      </section>
+
+      <!-- Capítulos -->
+      <section id="capitulos" class="section" aria-labelledby="chap-title" data-nav>
+        <header class="section__head">
+          <h2 id="chap-title" class="section__title">Capítulos</h2>
+          <p class="section__note">Cada código que encuentres abre una página nueva de nuestra historia.</p>
+        </header>
+        <ol id="chapters" class="chapters"></ol>
+      </section>
+
+      <!-- Recuerdos -->
+      <section id="recuerdos" class="section" aria-labelledby="mem-title" data-nav>
+        <header class="section__head">
+          <h2 id="mem-title" class="section__title">Recuerdos</h2>
+          <p class="section__note">Fotos y canciones que se abren a medida que avanzas.</p>
+        </header>
+        <div id="photos-block" hidden>
+          <h3 class="subtitle">Fotos</h3>
+          <ul id="photos" class="photos"></ul>
+        </div>
+        <h3 class="subtitle">Canciones</h3>
+        <ul id="songs" class="songs"></ul>
+      </section>
+
+      <footer class="footer">
+        <p class="footer__brush" id="footer-tagline"></p>
+        <button id="admin-reset" class="link-btn" type="button" hidden>Reiniciar progreso (modo prueba)</button>
+      </footer>
+    </main>
+
+    <nav class="tabbar" aria-label="Secciones">
+      <a href="#pista" data-target="pista" aria-current="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Pista</a>
+      <a href="#mapa" data-target="mapa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5zM9 4v13.5M15 6.5V20"/></svg>Mapa</a>
+      <a href="#capitulos" data-target="capitulos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM17 8h2v11.5h-2M8.5 9h5M8.5 12.5h5"/></svg>Capítulos</a>
+      <a href="#recuerdos" data-target="recuerdos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 15l4.5-4.5 3.5 3.5 3-3L20 15M15.5 9.5h.01"/></svg>Recuerdos</a>
+    </nav>
+  </div>
+
+  <!-- Hoja para escribir el código -->
+  <div id="code-layer" class="layer layer--sheet" hidden>
+    <div class="layer__backdrop" data-close></div>
+    <form id="code-form" class="sheet" role="dialog" aria-modal="true" aria-labelledby="code-title" novalidate>
+      <button class="layer__close" type="button" data-close aria-label="Cerrar">×</button>
+      <p class="tag" id="code-tag"></p>
+      <h2 id="code-title" class="sheet__title">Escribe el código</h2>
+      <p class="sheet__text" id="code-help">Lo encontrarás en el lugar de esta etapa.</p>
+      <label for="mission-code">Código secreto</label>
+      <input id="mission-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Tu código" required>
+      <p id="code-error" class="form-error" role="alert"></p>
+      <p id="code-hint" class="sheet__hint" hidden></p>
+      <button class="btn btn--heart" type="submit">Abrir capítulo</button>
+    </form>
+  </div>
+
+  <!-- Visor de capítulo -->
+  <div id="viewer-layer" class="layer layer--full" hidden>
+    <div class="layer__backdrop" data-close></div>
+    <article id="viewer" class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+      <button class="layer__close" type="button" data-close aria-label="Cerrar">×</button>
+      <header class="viewer__head">
+        <p class="tag" id="viewer-tag" lang="ja"></p>
+        <h2 id="viewer-title" class="viewer__title"></h2>
+      </header>
+      <div id="viewer-video" class="viewer__video" hidden></div>
+      <button id="viewer-page" class="viewer__page" type="button" aria-label="Ampliar la página del manga">
+        <img id="viewer-img" alt="">
+      </button>
+      <p id="viewer-message" class="bubble bubble--note"></p>
+      <button id="viewer-next" class="btn btn--heart" type="button"></button>
+    </article>
+  </div>
+
+  <!-- Imagen ampliada -->
+  <div id="lightbox-layer" class="layer layer--light" hidden>
+    <div class="layer__backdrop" data-close></div>
+    <div class="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+      <button class="layer__close" type="button" data-close aria-label="Cerrar">×</button>
+      <div class="lightbox__scroll"><img id="lightbox-img" alt=""></div>
+    </div>
+  </div>
+
+  <div id="petal-burst" aria-hidden="true"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="config/destinations.js" defer></script>
+  <script src="assets/js/storage.js" defer></script>
+  <script src="assets/js/codes.js" defer></script>
+  <script src="assets/js/navigation.js" defer></script>
+  <script src="assets/js/map.js" defer></script>
+  <script src="assets/js/missions.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

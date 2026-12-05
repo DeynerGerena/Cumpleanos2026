@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+# Archivos que NO deben subirse por accidente
+tools/codigos-secretos.txt
