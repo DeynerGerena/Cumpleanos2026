@@ -1,0 +1,38 @@
+/* animations.css — un solo momento protagonista (pétalos + tinta que revela la página) y respuestas a acciones. */
+@keyframes petal-fall {
+  from { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 0; }
+  8%   { opacity: .95; }
+  to   { transform: translate3d(var(--drift, 10vw), 112vh, 0) rotate(var(--spin, 360deg)); opacity: .9; }
+}
+.petals, #petal-burst { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#petal-burst { z-index: 3000; }
+.petal {
+  position: absolute; top: 0; left: var(--x, 50vw); width: var(--size, 12px); height: calc(var(--size, 12px) * .75);
+  background: radial-gradient(ellipse at 30% 30%, #fff1f4, var(--sakura) 55%, var(--sakura-deep));
+  border-radius: 150% 0 150% 0; opacity: 0; will-change: transform;
+  animation: petal-fall var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+.petal--burst { animation-iteration-count: 1; animation-fill-mode: backwards; }
+
+/* La tinta revela la página del manga de arriba hacia abajo */
+@keyframes ink-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.viewer__page.is-revealing img { animation: ink-wipe 1.6s cubic-bezier(.6, .1, .2, 1) .25s backwards; }
+
+/* Entrada de la portada: una sola vez */
+@keyframes cover-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.login__cover img { animation: cover-in 1.1s cubic-bezier(.6, .1, .2, 1) backwards; }
+
+/* Respuestas a acciones */
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet { animation: sheet-up .25s ease-out; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.is-shaking { animation: shake .4s; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.chapter.is-current .chapter__ph { animation: beat 1.6s ease-in-out infinite; }
+@keyframes ring { from { transform: scale(1); opacity: .6; } to { transform: scale(2.4); opacity: 0; } }
+.pin--current::after { content: ""; position: absolute; inset: -3px; border: 3px solid var(--heart); border-radius: inherit; animation: ring 1.8s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .petals, #petal-burst { display: none; }
+}

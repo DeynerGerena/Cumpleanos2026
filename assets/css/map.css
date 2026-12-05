@@ -1,0 +1,31 @@
+/* map.css — Leaflet con el mismo lenguaje visual (tinta + sepia). */
+.map-frame { position: relative; isolation: isolate; border: var(--line); box-shadow: 6px 6px 0 var(--ink); background: var(--paper-hi); }
+#map { height: min(58svh, 430px); min-height: 300px; background: var(--paper); }
+.leaflet-tile-pane { filter: sepia(.6) saturate(.7) contrast(.95) brightness(1.02); }
+.map-empty {
+  position: absolute; z-index: 500; left: 14px; right: 14px; bottom: 14px; padding: 12px 14px;
+  background: var(--paper-hi); border: 2.5px solid var(--ink); border-radius: 12px; font-size: .92rem; font-weight: 500;
+}
+#map[hidden] + .map-empty { position: static; border: 0; padding: 36px 20px; text-align: center; }
+.map-actions { display: grid; gap: 12px; margin-top: 22px; }
+.map-actions .btn { width: 100%; }
+#map-status { min-height: 1.6em; }
+@media (min-width: 560px) { .map-actions { grid-auto-flow: column; grid-auto-columns: max-content; } }
+
+.pin-wrap { background: none; border: 0; }
+.pin {
+  position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--ink);
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 2px 3px 0 rgba(27, 22, 19, .35);
+}
+.pin b { transform: rotate(45deg); font: 400 .95rem/1 var(--font-display); }
+.pin--done { background: var(--ink); color: var(--paper-hi); }
+.pin--current { background: var(--heart); color: #fff; }
+
+.leaflet-container { font-family: var(--font-body); }
+.leaflet-bar { border: 3px solid var(--ink) !important; border-radius: 8px !important; box-shadow: 2px 2px 0 var(--ink); }
+.leaflet-bar a { width: 36px !important; height: 36px !important; line-height: 36px !important; color: var(--ink) !important; background: var(--paper-hi) !important; }
+.leaflet-bar a + a { border-top: 2px solid var(--ink) !important; }
+.leaflet-popup-content-wrapper { border: 2.5px solid var(--ink); border-radius: 12px; background: var(--paper-hi); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.leaflet-popup-tip { background: var(--paper-hi); border: 0; }
+.leaflet-popup-content { font-size: .92rem; line-height: 1.45; margin: 12px 16px; }
+.leaflet-control-attribution { font-size: .7rem; background: rgba(251, 245, 234, .85) !important; }

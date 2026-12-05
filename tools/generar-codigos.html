@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Generador de códigos</title>
+  <style>
+    body{font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px;background:#f1e6d4;color:#1b1613}
+    h1{margin:0 0 4px} p{margin:.4em 0 1em}
+    textarea{width:100%;min-height:160px;font:inherit;padding:12px;border:3px solid #1b1613;border-radius:10px;background:#fff}
+    button{font:inherit;font-weight:700;padding:12px 18px;border:3px solid #1b1613;border-radius:10px;background:#c93a57;color:#fff;cursor:pointer;margin:10px 8px 10px 0}
+    button.alt{background:#fbf5ea;color:#1b1613}
+    table{width:100%;border-collapse:collapse;margin-top:12px;background:#fbf5ea}
+    td,th{border:2px solid #1b1613;padding:8px;text-align:left;vertical-align:top;font-size:.9rem}
+    code{word-break:break-all;font-size:.8rem}
+    .note{background:#f6c6d2;border:2px solid #1b1613;border-radius:10px;padding:10px 14px}
+  </style>
+</head>
+<body>
+  <h1>Generador de códigos</h1>
+  <p>Escribe un código por línea, en el mismo orden de las etapas (la primera línea puede ser la contraseña de entrada). Se calcula en tu navegador: nada se envía a internet.</p>
+  <p class="note">Salt actual: <strong id="salt"></strong>. Si lo cambias en <code>config/destinations.js</code>, vuelve a generar todos los hashes.</p>
+  <textarea id="input" spellcheck="false" placeholder="SORPRESA2026&#10;INICIO2026&#10;ALMUERZO&#10;PICNIC&#10;BOLSO&#10;CENA&#10;CASA"></textarea>
+  <div><button id="go">Generar hashes</button><button id="copy" class="alt" hidden>Copiar todo</button></div>
+  <table id="out" hidden><thead><tr><th>Código</th><th>Hash (pégalo en config/destinations.js)</th></tr></thead><tbody></tbody></table>
+  <p><small>Los códigos no distinguen mayúsculas, acentos ni espacios: «Pic-nic», «picnic» y «PICNIC» valen lo mismo.</small></p>
+
+  <script src="../config/destinations.js"></script>
+  <script src="../assets/js/codes.js"></script>
+  <script>
+    document.getElementById("salt").textContent = CONFIG.salt;
+    var lines = [];
+    document.getElementById("go").onclick = async function () {
+      var rows = document.getElementById("input").value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+      var tbody = document.querySelector("#out tbody"); tbody.innerHTML = ""; lines = [];
+      for (var i = 0; i < rows.length; i++) {
+        var h = await Codes.hash(rows[i]);
+        lines.push(rows[i] + "  ->  " + h);
+        var tr = document.createElement("tr");
+        var a = document.createElement("td"); a.textContent = rows[i];
+        var b = document.createElement("td"); var c = document.createElement("code"); c.textContent = h; b.appendChild(c);
+        tr.appendChild(a); tr.appendChild(b); tbody.appendChild(tr);
+      }
+      document.getElementById("out").hidden = !rows.length;
+      document.getElementById("copy").hidden = !rows.length;
+    };
+    document.getElementById("copy").onclick = function () { navigator.clipboard.writeText(lines.join("\n")); this.textContent = "Copiado"; };
+  </script>
+</body>
+</html>
